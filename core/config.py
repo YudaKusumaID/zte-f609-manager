@@ -1,49 +1,48 @@
-# core/config.py
-
 import json
-import os
-from dataclasses import dataclass
-from typing import Dict, Any
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
 
-CONFIG_FILE_NAME = "zte_config.json"
+CONFIG_FILE = Path(__file__).resolve().parent.parent / "zte_config.json"
+
+
+class ConfigError(ValueError):
+    """Raised when the local configuration file is invalid."""
+
 
 @dataclass
 class AppConfig:
-    """Mewakili konfigurasi aplikasi yang dimuat."""
-    ip: str
-    username: str
-    password: str
+    """Local router connection settings."""
 
-def load_config() -> AppConfig:
-    """
-    Memuat konfigurasi dari zte_config.json.
-    Jika file tidak ada atau rusak, akan kembali ke nilai default.
-    """
-    default_config = {
-        "ip": "192.168.1.1",
-        "username": "admin",
-        "password": "admin"
-    }
-    
-    if os.path.exists(CONFIG_FILE_NAME):
-        try:
-            with open(CONFIG_FILE_NAME, 'r') as f:
-                user_config = json.load(f)
-                # Gabungkan dengan default untuk memastikan semua kunci ada
-                config_data = {**default_config, **user_config}
-                return AppConfig(**config_data)
-        except (json.JSONDecodeError, TypeError):
-            # Jika file rusak atau formatnya salah, gunakan default
-            return AppConfig(**default_config)
-            
-    return AppConfig(**default_config)
+    ip: str = "192.168.1.1"
+    username: str = ""
+    password: str = ""
 
-def save_config(config: AppConfig) -> None:
-    """Menyimpan objek AppConfig ke file zte_config.json."""
-    config_dict = {
-        "ip": config.ip,
-        "username": config.username,
-        "password": config.password
+
+def load_config(path: Path = CONFIG_FILE) -> AppConfig:
+    """Load local settings, using blank credentials when no file exists."""
+    if not path.exists():
+        return AppConfig()
+
+    try:
+        data: Any = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ConfigError(f"Could not read {path.name}: {error}") from error
+
+    if not isinstance(data, dict):
+        raise ConfigError(f"{path.name} must contain a JSON object.")
+
+    defaults = AppConfig()
+    values = {
+        field: data.get(field, getattr(defaults, field)) for field in ("ip", "username", "password")
     }
-    with open(CONFIG_FILE_NAME, 'w') as f:
-        json.dump(config_dict, f, indent=4)
+    if not all(isinstance(value, str) for value in values.values()):
+        raise ConfigError(f"The ip, username, and password in {path.name} must be strings.")
+    if not values["ip"].strip():
+        raise ConfigError(f"The router ip in {path.name} cannot be empty.")
+    return AppConfig(**values)
+
+
+def save_config(config: AppConfig, path: Path = CONFIG_FILE) -> None:
+    """Save router settings as plaintext JSON in the local configuration file."""
+    path.write_text(json.dumps(asdict(config), indent=4) + "\n", encoding="utf-8")

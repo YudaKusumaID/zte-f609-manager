@@ -1,60 +1,66 @@
-# client/models.py
-
 from dataclasses import dataclass, field
-from typing import Optional, List
+
 
 @dataclass(frozen=True)
 class DnsInfo:
-    """Mewakili sekelompok server DNS untuk satu versi IP."""
-    servers: List[str] = field(default_factory=list)
+    """DNS servers reported for one IP version."""
+
+    servers: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
 class DeviceInformation:
-    """Mewakili informasi dasar perangkat."""
-    model: Optional[str]
-    serial_number: Optional[str]
-    hardware_version: Optional[str]
-    software_version: Optional[str]
-    boot_loader_version: Optional[str]
-    pon_serial_number: Optional[str]
+    """Basic information reported by the router."""
+
+    model: str | None
+    serial_number: str | None
+    hardware_version: str | None
+    software_version: str | None
+    boot_loader_version: str | None
+    pon_serial_number: str | None
+
 
 @dataclass(frozen=True)
 class PonInformation:
-    """Mewakili informasi status link PON."""
-    gpon_state: Optional[str]
-    optical_module_input_power: Optional[str] # Rx Power
-    optical_module_output_power: Optional[str] # Tx Power
-    optical_module_supply_voltage: Optional[str]
-    optical_transmitter_bias_current: Optional[str]
-    optical_temperature_of_optical_mode: Optional[str]
+    """PON link and optical-module information."""
+
+    gpon_state: str | None
+    optical_module_input_power: str | None
+    optical_module_output_power: str | None
+    optical_module_supply_voltage: str | None
+    optical_transmitter_bias_current: str | None
+    optical_temperature_of_optical_mode: str | None
+
 
 @dataclass(frozen=True)
 class WanConnectionInfo:
-    """Mewakili informasi koneksi WAN dengan detail DNS yang lebih baik."""
-    status: Optional[str]
-    connection_type: Optional[str]
-    nat: Optional[str]
-    vlan_id: Optional[str]
-    ip_version: Optional[str]
-    ip_v4_address: Optional[str]
-    ip_v6_gua: Optional[str] # Global Unicast Address
-    ip_v6_lla: Optional[str] # Link-Local Address
-    subnet_mask: Optional[str]
-    gateway: Optional[str]
+    """WAN connection information reported by the router."""
+
+    status: str | None
+    connection_type: str | None
+    nat: str | None
+    vlan_id: str | None
+    ip_version: str | None
+    ip_v4_address: str | None
+    ip_v6_gua: str | None
+    ip_v6_lla: str | None
+    subnet_mask: str | None
+    gateway: str | None
     dns_v4: DnsInfo
     dns_v6: DnsInfo
-    mac_address: Optional[str]
-    disconnect_reason: Optional[str]
+    mac_address: str | None
+    disconnect_reason: str | None
+
 
 @dataclass(frozen=True)
 class ConnectedDevice:
-    """Mewakili satu perangkat yang terhubung, dengan data yang diekstrak dari JS."""
+    """One WLAN client extracted from the router's JavaScript data."""
+
     mac_address: str
-    ip_address: Optional[str]
-    hostname: Optional[str]
-    rssi: Optional[str]
-    tx_rate_mbps: Optional[float]
-    rx_rate_mbps: Optional[float]
-    sta_mode: Optional[str]
-    mcs: Optional[str]
+    ip_address: str | None
+    hostname: str | None
+    rssi: int | None
+    tx_rate_mbps: float | None
+    rx_rate_mbps: float | None
+    sta_mode: str | None
+    mcs: str | None
